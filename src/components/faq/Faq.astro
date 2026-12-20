@@ -1,0 +1,50 @@
+---
+import { FAQ_ITEMS, FAQ_SECTION } from '../../config/site';
+import FaqItem from './FaqItem.astro';
+---
+
+<section
+  id="faq"
+  class="section section--dark section--divided faq"
+  data-theme="dark"
+  aria-labelledby="faq-heading"
+>
+  <div class="container split">
+    <div class="split__aside faq__intro">
+      <p class="eyebrow faq__label t1" data-reveal>
+        {FAQ_SECTION.label}
+      </p>
+      <h2 id="faq-heading" class="faq__heading t5" data-split>
+        {FAQ_SECTION.heading}
+      </h2>
+    </div>
+    <div class="split__main faq__list" data-accordion>
+      {FAQ_ITEMS.map((item) => (
+        <FaqItem item={item} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq__label {
+    color: var(--color-signal);
+  }
+
+  .faq__heading {
+    max-width: 14ch;
+    color: var(--color-headline);
+  }
+
+  .faq__list {
+    border-top: 1px solid var(--color-hairline);
+  }
+
+  @media (min-width: 1024px) {
+    .faq__intro {
+      position: sticky;
+      top: calc(var(--header-compact) + var(--space-7));
+      align-self: start;
+    }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import { FOOTER } from '../../config/site';
+---
+
+<footer class="site-footer" data-theme="dark">
+  <div class="container">
+    <p class="site-footer__attribution t1">{FOOTER.attribution}</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    padding-block: var(--space-7);
+    border-top: 1px solid var(--color-hairline);
+    background: var(--color-base);
+  }
+
+  .site-footer__attribution {
+    color: var(--color-stone);
+  }
+</style>

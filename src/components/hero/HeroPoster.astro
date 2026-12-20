@@ -1,0 +1,104 @@
+---
+/**
+ * Static CSS stand-in for the WebGL centrepiece: obsidian glass planes in depth, crossed by two
+ * vertical signal rays. Shown before Three.js loads, and kept when WebGL is unavailable,
+ * Save-Data is on, or JavaScript is off.
+ */
+interface Props {
+  /** Centre the planes in their box (the "How it works" stage) instead of the hero placement. */
+  readonly isCentred?: boolean;
+}
+
+const { isCentred = false } = Astro.props;
+const planes = [0, 1, 2, 3, 4, 5];
+---
+
+<div class:list={['poster', { 'poster--centred': isCentred }]} aria-hidden="true">
+  <div class="poster__stage">
+    {planes.map((index) => (
+      <span class="poster__plane" style={`--i: ${index}`} />
+    ))}
+    <span class="poster__ray poster__ray--a"></span>
+    <span class="poster__ray poster__ray--b"></span>
+  </div>
+</div>
+
+<style>
+  .poster {
+    position: absolute;
+    inset: 0;
+    transition: opacity var(--duration-slow) ease;
+  }
+
+  :global([data-scene-ready='true']) .poster {
+    opacity: 0;
+  }
+
+  .poster__stage {
+    position: absolute;
+    top: 50%;
+    left: 64%;
+    width: min(40vw, 540px);
+    aspect-ratio: 4 / 5;
+    transform: translate(-50%, -50%);
+    perspective: 1400px;
+  }
+
+  .poster__plane {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--i) * 13%);
+    width: 24%;
+    border: 1px solid var(--color-hairline);
+    background: linear-gradient(
+      165deg,
+      rgb(34 36 40 / 0.94) 0%,
+      rgb(22 23 26 / 0.78) 55%,
+      rgb(14 15 17 / 0.62) 100%
+    );
+    box-shadow: inset 1px 0 0 rgb(255 255 255 / 0.05);
+    transform: rotateY(-26deg) translateZ(calc(var(--i) * -48px));
+  }
+
+  /* Like the WebGL rays, the lower fade ends above the hero's lower copy. */
+  .poster__ray {
+    position: absolute;
+    top: -18%;
+    bottom: -18%;
+    width: 1px;
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      var(--color-signal) 22%,
+      var(--color-signal) 60%,
+      transparent 78%
+    );
+    box-shadow: 0 0 10px 1px rgb(252 100 50 / 0.4);
+  }
+
+  .poster__ray--a {
+    left: 33%;
+  }
+
+  .poster__ray--b {
+    left: 72%;
+    opacity: 0.7;
+  }
+
+  @media (max-width: 767.98px) {
+    .poster__stage {
+      top: 60%;
+      left: 50%;
+      width: min(76vw, 420px);
+    }
+  }
+
+  /* Sized by the stage's height, so the planes fit any frame shape. */
+  .poster--centred .poster__stage {
+    top: 50%;
+    left: 50%;
+    width: auto;
+    height: 84%;
+  }
+</style>

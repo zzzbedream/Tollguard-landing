@@ -1,0 +1,53 @@
+# Runs the same gate as `npm run verify` locally: lint, formatting, types, unit tests with
+# coverage, the production build and the Playwright suite on Chromium, Firefox and WebKit.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Actions are pinned to full commit SHAs (the comment names the release) so a moved tag cannot
+# change what runs.
+jobs:
+  verify:
+    name: Verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # The chromium project runs the full Chromium build (channel: 'chromium'), so the
+      # headless shell is not needed.
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps --no-shell chromium firefox webkit
+
+      - name: Verify
+        run: npm run verify
+
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: playwright-report/
+          retention-days: 7

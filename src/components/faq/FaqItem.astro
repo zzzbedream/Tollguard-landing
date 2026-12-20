@@ -1,0 +1,132 @@
+---
+import type { FaqItem } from '../../config/site';
+
+interface Props {
+  readonly item: FaqItem;
+}
+
+const { item } = Astro.props;
+const triggerId = `faq-${item.id}-trigger`;
+const panelId = `faq-${item.id}-panel`;
+---
+
+<!-- Driven by components/guarantees/accordion.ts, like the guarantees index. -->
+<div class="faq-item" data-accordion-item data-state="closed" data-reveal>
+  <h3 class="faq-item__heading">
+    <button
+      id={triggerId}
+      class="faq-item__trigger"
+      type="button"
+      aria-expanded="false"
+      aria-controls={panelId}
+      data-accordion-trigger
+    >
+      <span class="faq-item__question t4">{item.question}</span>
+      <span class="faq-item__icon" aria-hidden="true" data-accordion-icon></span>
+    </button>
+  </h3>
+  <div
+    id={panelId}
+    class="faq-item__panel"
+    role="region"
+    aria-labelledby={triggerId}
+    data-accordion-panel
+    hidden="until-found"
+  >
+    <p class="faq-item__answer t3">{item.answer}</p>
+  </div>
+</div>
+
+<style>
+  .faq-item {
+    border-bottom: 1px solid var(--color-hairline);
+  }
+
+  .faq-item__trigger {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24px;
+    gap: var(--space-5);
+    width: 100%;
+    padding: var(--space-6) 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-headline);
+    text-align: left;
+  }
+
+  /* The Gate Rule draws in along the row's top hairline on hover and while open. */
+  .faq-item__trigger::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: var(--gate-rule);
+    background: var(--color-signal);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .faq-item__trigger:hover::before,
+  .faq-item__trigger[aria-expanded='true']::before {
+    transform: scaleX(1);
+  }
+
+  .faq-item__trigger:focus-visible {
+    outline-offset: 4px;
+  }
+
+  /* Plus that turns into a cross when open. */
+  .faq-item__icon {
+    position: relative;
+    justify-self: end;
+    width: 16px;
+    height: 16px;
+    margin-top: var(--space-2);
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .faq-item__icon::before,
+  .faq-item__icon::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 0;
+    width: 16px;
+    height: 2px;
+    background: var(--color-stone);
+  }
+
+  .faq-item__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .faq-item__trigger[aria-expanded='true'] .faq-item__icon {
+    transform: rotate(45deg);
+  }
+
+  .faq-item__answer {
+    max-width: 60ch;
+    padding: 0 calc(24px + var(--space-5)) var(--space-6) 0;
+    color: var(--color-off-white);
+  }
+
+  /* Height changes instantly; only the content animates in. */
+  .faq-item[data-state='open'] .faq-item__answer {
+    animation: faq-answer-in var(--duration-slow) var(--ease-out-expo);
+  }
+
+  @keyframes faq-answer-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .faq-item[data-state='open'] .faq-item__answer {
+      animation: none;
+    }
+  }
+</style>

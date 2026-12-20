@@ -1,0 +1,86 @@
+---
+import { stripLabel, type EcosystemStrip } from '../../config/site';
+
+interface Props {
+  readonly strip: EcosystemStrip;
+}
+
+const { strip } = Astro.props;
+---
+
+<li class:list={['strip', { 'strip--highlight': strip.isHighlighted }]} data-reveal="wipe">
+  {strip.isHighlighted && <span class="strip__rule" aria-hidden="true" data-reveal="rule" />}
+  <p class="strip__label t1">
+    {stripLabel(strip)}
+    {strip.name && ' —'}
+  </p>
+  {strip.name && <p class="strip__name t4">{strip.name}</p>}
+  {strip.badge && <span class="strip__badge t1">{strip.badge}</span>}
+</li>
+
+<style>
+  .strip {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: end;
+    gap: var(--space-2) var(--space-5);
+    min-height: 144px;
+    padding: var(--space-6);
+    border: 1px solid var(--color-hairline);
+    background: var(--color-surface);
+  }
+
+  .strip + .strip {
+    margin-top: -1px;
+  }
+
+  .strip--highlight {
+    z-index: 1;
+    background: var(--color-elevated);
+  }
+
+  /* Vertical Gate Rule: the signal accent bar on Tollguard's strip. */
+  .strip__rule {
+    position: absolute;
+    top: -1px;
+    bottom: -1px;
+    left: -1px;
+    width: var(--gate-rule);
+    background: var(--color-signal);
+    transform-origin: top;
+  }
+
+  .strip__label {
+    grid-column: 1;
+    color: var(--color-stone);
+  }
+
+  .strip__name {
+    grid-column: 1;
+    color: var(--color-headline);
+  }
+
+  .strip__badge {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: start;
+    padding: var(--space-1) var(--space-3);
+    background: var(--color-signal);
+    color: var(--color-ink);
+  }
+
+  @media (max-width: 479.98px) {
+    .strip {
+      grid-template-columns: minmax(0, 1fr);
+      padding: var(--space-5);
+    }
+
+    .strip__badge {
+      grid-row: auto;
+      grid-column: 1;
+      justify-self: start;
+      margin-top: var(--space-3);
+    }
+  }
+</style>

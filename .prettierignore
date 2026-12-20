@@ -1,0 +1,8 @@
+dist/
+.astro/
+.vercel/
+.stitch/designs/
+coverage/
+playwright-report/
+test-results/
+package-lock.json

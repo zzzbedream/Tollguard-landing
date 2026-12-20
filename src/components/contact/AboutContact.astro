@@ -1,0 +1,53 @@
+---
+import { ABOUT_SECTION, CONTACT_FORM } from '../../config/site';
+import ContactForm from './ContactForm.astro';
+---
+
+<section
+  id="about"
+  class="section section--dark section--divided about"
+  data-theme="dark"
+  aria-labelledby="about-heading"
+>
+  <div class="container split">
+    <div class="split__aside">
+      <p class="eyebrow about__label t1" data-reveal>
+        {ABOUT_SECTION.label}
+      </p>
+      <h2 id="about-heading" class="about__heading t5" data-split>
+        {ABOUT_SECTION.heading}
+      </h2>
+      <p class="about__body t3" data-reveal>
+        {ABOUT_SECTION.body}
+      </p>
+    </div>
+    <div id="contact" class="split__main about__contact" data-contact data-reveal>
+      <h2 id="contact-heading" class="contact__heading t1">
+        {CONTACT_FORM.heading}
+      </h2>
+      <ContactForm labelledBy="contact-heading" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .about__label {
+    color: var(--color-signal);
+  }
+
+  .about__heading {
+    max-width: 16ch;
+    color: var(--color-headline);
+  }
+
+  .about__body {
+    max-width: 46ch;
+    margin-top: var(--space-6);
+    color: var(--color-off-white);
+  }
+
+  .contact__heading {
+    margin-bottom: var(--space-6);
+    color: var(--color-stone);
+  }
+</style>

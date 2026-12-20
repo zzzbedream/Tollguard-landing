@@ -1,0 +1,44 @@
+---
+import { ECOSYSTEM_SECTION, ECOSYSTEM_STRIPS } from '../../config/site';
+import EcosystemStrip from './EcosystemStrip.astro';
+---
+
+<section
+  id="ecosystem"
+  class="section section--dark ecosystem"
+  data-theme="dark"
+  aria-labelledby="ecosystem-heading"
+>
+  <div class="container split">
+    <div class="split__aside">
+      <h2 id="ecosystem-heading" class="ecosystem__heading t5" data-split>
+        {ECOSYSTEM_SECTION.heading}
+      </h2>
+      <p class="ecosystem__tag t1" data-reveal>
+        {ECOSYSTEM_SECTION.tag}
+      </p>
+    </div>
+    <ol class="split__main ecosystem__strips" aria-label={ECOSYSTEM_SECTION.listLabel}>
+      {ECOSYSTEM_STRIPS.map((strip) => (
+        <EcosystemStrip strip={strip} />
+      ))}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .ecosystem__heading {
+    max-width: 15ch;
+    color: var(--color-headline);
+  }
+
+  .ecosystem__tag {
+    margin-top: var(--space-6);
+    color: var(--color-stone);
+  }
+
+  .ecosystem__strips {
+    display: grid;
+    align-content: start;
+  }
+</style>

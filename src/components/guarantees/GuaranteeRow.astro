@@ -1,0 +1,244 @@
+---
+import type { Guarantee } from '../../config/site';
+
+interface Props {
+  readonly guarantee: Guarantee;
+  readonly isOpen: boolean;
+}
+
+const { guarantee, isOpen } = Astro.props;
+const triggerId = `guarantee-${guarantee.index}-trigger`;
+const panelId = `guarantee-${guarantee.index}-panel`;
+---
+
+<div class="g-row" data-accordion-item data-state={isOpen ? 'open' : 'closed'} data-reveal>
+  <h3 class="g-row__heading">
+    <button
+      id={triggerId}
+      class="g-row__trigger"
+      type="button"
+      aria-expanded={isOpen ? 'true' : 'false'}
+      aria-controls={panelId}
+      data-accordion-trigger
+    >
+      <span class="g-row__index t1">{guarantee.index}</span>
+      <span class="g-row__text">
+        <span class="g-row__title t4">{guarantee.title}</span>
+        <span class="g-row__summary t3">{guarantee.summary}</span>
+      </span>
+      <span class="g-row__icon" aria-hidden="true" data-accordion-icon></span>
+    </button>
+  </h3>
+  <div
+    id={panelId}
+    class="g-row__panel"
+    role="region"
+    aria-labelledby={triggerId}
+    data-accordion-panel
+    hidden={isOpen ? undefined : 'until-found'}
+  >
+    <div class="g-row__panel-inner">
+      <p class="g-row__detail t3">{guarantee.detail}</p>
+      {guarantee.code && <pre class="g-row__code t2"><code>{guarantee.code.join('\n')}</code></pre>}
+      {guarantee.states && (
+        <ul class="g-states">
+          {guarantee.states.map((state) => (
+            <li class="g-state">
+              <span
+                class:list={['g-state__icon', `g-state__icon--${state.icon}`]}
+                aria-hidden="true"
+              />
+              <span class="g-state__code t2">
+                {state.code} · {state.label}
+              </span>
+              <span class="g-state__meaning t3">{state.meaning}</span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  .g-row {
+    position: relative;
+    border-bottom: 1px solid var(--color-stone);
+  }
+
+  .g-row__trigger {
+    position: relative;
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr) 24px;
+    gap: var(--space-5);
+    width: 100%;
+    padding: var(--space-6) 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: var(--color-ink);
+    text-align: left;
+  }
+
+  /* The Gate Rule draws in along the row's top hairline on hover and while open. */
+  .g-row__trigger::before {
+    content: '';
+    position: absolute;
+    inset: -1px 0 auto;
+    height: var(--gate-rule);
+    background: var(--color-signal-on-light);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .g-row__trigger:hover::before,
+  .g-row__trigger[aria-expanded='true']::before {
+    transform: scaleX(1);
+  }
+
+  .g-row__trigger:focus-visible {
+    outline-offset: 4px;
+  }
+
+  .g-row__index {
+    padding-top: var(--space-2);
+    color: var(--color-signal-on-light);
+  }
+
+  .g-row__title {
+    display: block;
+    color: var(--color-ink);
+  }
+
+  .g-row__summary {
+    display: block;
+    margin-top: var(--space-2);
+    color: var(--color-hairline);
+    transition: color var(--duration-fast) ease;
+  }
+
+  .g-row__trigger:hover .g-row__summary {
+    color: var(--color-ink);
+  }
+
+  /* Plus that turns into a cross when open. */
+  .g-row__icon {
+    position: relative;
+    justify-self: end;
+    width: 16px;
+    height: 16px;
+    margin-top: var(--space-2);
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .g-row__icon::before,
+  .g-row__icon::after {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 0;
+    width: 16px;
+    height: 2px;
+    background: var(--color-ink);
+  }
+
+  .g-row__icon::after {
+    transform: rotate(90deg);
+  }
+
+  .g-row__trigger[aria-expanded='true'] .g-row__icon {
+    transform: rotate(45deg);
+  }
+
+  .g-row__panel-inner {
+    display: grid;
+    gap: var(--space-5);
+    padding: 0 calc(24px + var(--space-5)) var(--space-7) calc(40px + var(--space-5));
+  }
+
+  /* Height changes instantly; only the content animates in. */
+  .g-row[data-state='open'] .g-row__panel-inner {
+    animation: g-panel-in var(--duration-slow) var(--ease-out-expo);
+  }
+
+  @keyframes g-panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+  }
+
+  .g-row__detail {
+    max-width: 60ch;
+    color: var(--color-ink);
+  }
+
+  .g-row__code {
+    padding: var(--space-4) var(--space-5);
+    border-left: var(--gate-rule) solid var(--color-signal-on-light);
+    color: var(--color-ink);
+    letter-spacing: 0;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .g-states {
+    display: grid;
+    gap: var(--space-4);
+  }
+
+  .g-state {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: var(--space-1) var(--space-4);
+    align-items: center;
+  }
+
+  .g-state__code {
+    color: var(--color-ink);
+    letter-spacing: 0.04em;
+  }
+
+  .g-state__meaning {
+    grid-column: 2;
+    color: var(--color-hairline);
+  }
+
+  /* Monochrome state marks: hollow (pending), solid (settled), struck (blocked). */
+  .g-state__icon {
+    width: 12px;
+    height: 12px;
+    border: var(--gate-rule) solid var(--color-ink);
+  }
+
+  .g-state__icon--pending {
+    border-radius: 50%;
+  }
+
+  .g-state__icon--settled {
+    background: var(--color-ink);
+  }
+
+  .g-state__icon--blocked {
+    border-radius: 50%;
+    background: linear-gradient(
+      135deg,
+      transparent calc(50% - 1px),
+      var(--color-ink) calc(50% - 1px),
+      var(--color-ink) calc(50% + 1px),
+      transparent calc(50% + 1px)
+    );
+  }
+
+  @media (max-width: 767.98px) {
+    .g-row__trigger {
+      grid-template-columns: 28px minmax(0, 1fr) 16px;
+      gap: var(--space-4);
+    }
+
+    .g-row__panel-inner {
+      padding-inline: 0;
+    }
+  }
+</style>

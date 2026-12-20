@@ -1,0 +1,194 @@
+---
+import { USE_CASES, USE_CASES_SECTION } from '../../config/site';
+---
+
+<section
+  id="use-cases"
+  class="section section--light use-cases"
+  data-theme="light"
+  aria-labelledby="use-cases-heading"
+>
+  <!--
+    Three layouts: a native swipe row below 1024px, a grid on wide screens without motion, and on
+    wide screens with motion a frame that sticks (heading and cards together) while the scroll
+    slides the cards sideways (lib/motion/gallery.ts). The viewport is focusable so keyboard users
+    can scroll the swipe row.
+  -->
+  <div class="gallery" data-gallery>
+    <div class="gallery__frame">
+      <div class="container">
+        <p class="eyebrow use-cases__label t1" data-reveal>
+          {USE_CASES_SECTION.label}
+        </p>
+        <h2 id="use-cases-heading" class="use-cases__heading t5" data-split>
+          {USE_CASES_SECTION.heading}
+        </h2>
+      </div>
+
+      <div
+        class="gallery__viewport"
+        data-gallery-viewport
+        tabindex="0"
+        role="region"
+        aria-label={USE_CASES_SECTION.listLabel}
+      >
+        <ol class="gallery__track" data-gallery-track>
+          {USE_CASES.map((useCase) => (
+            <li class="case">
+              <p class="case__meta t1">
+                <span class="case__index">{useCase.index}</span>
+                <span>{useCase.unit}</span>
+              </p>
+              <div class="case__body">
+                <h3 class="case__title t4">{useCase.title}</h3>
+                <p class="case__text t3">{useCase.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .use-cases__label {
+    color: var(--color-signal-on-light);
+  }
+
+  .use-cases__heading {
+    max-width: 16ch;
+    color: var(--color-ink);
+  }
+
+  /* Base: a native swipe row with snap points. */
+  .gallery__viewport {
+    margin-top: var(--space-8);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: var(--gutter);
+    scrollbar-width: thin;
+    /* Ink on stone: the thumb keeps well over 3:1 against its track (WCAG 1.4.11). */
+    scrollbar-color: var(--color-ink) var(--color-stone);
+  }
+
+  .gallery__viewport:focus-visible {
+    outline-offset: -2px;
+  }
+
+  .gallery__track {
+    display: flex;
+    gap: var(--column-gap);
+    width: max-content;
+    padding: 0 var(--gutter) var(--space-5);
+  }
+
+  .case {
+    position: relative;
+    display: grid;
+    grid-template-rows: auto 1fr;
+    gap: var(--space-8);
+    width: min(78vw, 340px);
+    min-height: 300px;
+    padding: var(--space-5);
+    border: 1px solid var(--color-stone);
+    scroll-snap-align: start;
+  }
+
+  /* The Gate Rule draws in along the card's top edge on hover. */
+  .case::before {
+    content: '';
+    position: absolute;
+    inset: -1px -1px auto;
+    height: var(--gate-rule);
+    background: var(--color-signal-on-light);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .case:hover::before {
+    transform: scaleX(1);
+  }
+
+  .case__meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--space-4);
+    color: var(--color-ink);
+  }
+
+  .case__index {
+    color: var(--color-signal-on-light);
+  }
+
+  .case__body {
+    display: grid;
+    align-content: end;
+    gap: var(--space-3);
+  }
+
+  .case__title {
+    color: var(--color-ink);
+  }
+
+  .case__text {
+    color: var(--color-ink);
+  }
+
+  /* Wide screens without motion (or without JavaScript): a grid inside the content width. */
+  @media (min-width: 1024px) {
+    .gallery__viewport {
+      overflow: visible;
+    }
+
+    .gallery__track {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      width: 100%;
+      max-width: var(--content-max);
+      margin-inline: auto;
+      padding-bottom: 0;
+    }
+
+    .case {
+      width: auto;
+      min-height: 340px;
+    }
+  }
+
+  /* Wide screens with motion: the frame sticks for as long as the track overflows the screen
+     (--gallery-distance, set by gallery.ts), and the scroll slides the track sideways. */
+  .gallery:global([data-gallery-mode='pinned']) {
+    height: calc(100vh + var(--gallery-distance, 0px));
+  }
+
+  .gallery:global([data-gallery-mode='pinned']) .gallery__frame {
+    position: sticky;
+    top: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100vh;
+    padding-top: var(--header-compact);
+    overflow: hidden;
+  }
+
+  .gallery:global([data-gallery-mode='pinned']) .gallery__viewport {
+    margin-top: var(--space-7);
+  }
+
+  .gallery:global([data-gallery-mode='pinned']) .gallery__track {
+    display: flex;
+    width: max-content;
+    max-width: none;
+    margin-inline: 0;
+    padding-inline: max(var(--gutter), calc((100vw - var(--content-max)) / 2 + var(--gutter)));
+  }
+
+  .gallery:global([data-gallery-mode='pinned']) .case {
+    width: 400px;
+    min-height: 360px;
+  }
+</style>

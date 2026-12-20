@@ -1,0 +1,32 @@
+---
+import AboutContact from '../components/contact/AboutContact.astro';
+import Ecosystem from '../components/ecosystem/Ecosystem.astro';
+import Faq from '../components/faq/Faq.astro';
+import SiteFooter from '../components/footer/SiteFooter.astro';
+import Guarantees from '../components/guarantees/Guarantees.astro';
+import SiteHeader from '../components/header/SiteHeader.astro';
+import Hero from '../components/hero/Hero.astro';
+import HowItWorks from '../components/how-it-works/HowItWorks.astro';
+import Manifesto from '../components/manifesto/Manifesto.astro';
+import UseCases from '../components/use-cases/UseCases.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout>
+  <SiteHeader />
+  <main id="main" tabindex="-1">
+    <Hero />
+    <Manifesto />
+    <HowItWorks />
+    <Guarantees />
+    <Ecosystem />
+    <UseCases />
+    <Faq />
+    <AboutContact />
+  </main>
+  <SiteFooter />
+</BaseLayout>
+
+<script>
+  import '../scripts/main';
+</script>

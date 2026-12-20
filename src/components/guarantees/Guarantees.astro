@@ -1,0 +1,50 @@
+---
+import { GUARANTEES, GUARANTEES_SECTION } from '../../config/site';
+import GuaranteeRow from './GuaranteeRow.astro';
+---
+
+<section
+  id="protocol"
+  class="section section--light guarantees"
+  data-theme="light"
+  aria-labelledby="guarantees-heading"
+>
+  <div class="container split">
+    <div class="split__aside guarantees__intro">
+      <p class="eyebrow guarantees__label t1" data-reveal>
+        {GUARANTEES_SECTION.label}
+      </p>
+      <h2 id="guarantees-heading" class="guarantees__heading t5" data-split>
+        {GUARANTEES_SECTION.heading}
+      </h2>
+    </div>
+    <div class="split__main guarantees__index" data-accordion>
+      {GUARANTEES.map((guarantee, index) => (
+        <GuaranteeRow guarantee={guarantee} isOpen={index === 0} />
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .guarantees__label {
+    color: var(--color-signal-on-light);
+  }
+
+  .guarantees__heading {
+    max-width: 14ch;
+    color: var(--color-ink);
+  }
+
+  .guarantees__index {
+    border-top: 1px solid var(--color-stone);
+  }
+
+  @media (min-width: 1024px) {
+    .guarantees__intro {
+      position: sticky;
+      top: calc(var(--header-compact) + var(--space-7));
+      align-self: start;
+    }
+  }
+</style>

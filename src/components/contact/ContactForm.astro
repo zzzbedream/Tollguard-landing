@@ -1,0 +1,250 @@
+---
+import { PUBLIC_FORMSPREE_ENDPOINT } from 'astro:env/client';
+import { CONTACT_FORM } from '../../config/site';
+import { isAllowedEndpoint } from '../../lib/contact/submit-inquiry';
+import { FIELD_LIMITS } from '../../lib/contact/validation';
+
+interface Props {
+  /** id of the heading that names the form. */
+  readonly labelledBy: string;
+}
+
+const { labelledBy } = Astro.props;
+const endpoint = isAllowedEndpoint(PUBLIC_FORMSPREE_ENDPOINT)
+  ? PUBLIC_FORMSPREE_ENDPOINT
+  : undefined;
+
+if (!endpoint) {
+  console.warn(
+    '[contact] PUBLIC_FORMSPREE_ENDPOINT is missing or is not a Formspree form URL: the form will tell visitors inquiries are not open yet.',
+  );
+}
+
+const { fields } = CONTACT_FORM;
+---
+
+<form
+  class="contact-form"
+  action={endpoint}
+  method="POST"
+  aria-labelledby={labelledBy}
+  data-contact-form
+>
+  <input type="hidden" name="_subject" value={CONTACT_FORM.subject} />
+
+  <div class="field">
+    <label class="field__label t1" for="contact-name">
+      {fields.name.label} <span class="field__hint">{CONTACT_FORM.requiredHint}</span>
+    </label>
+    <input
+      id="contact-name"
+      class="field__control"
+      type="text"
+      name="name"
+      autocomplete={fields.name.autocomplete}
+      placeholder={fields.name.placeholder}
+      required
+      minlength={FIELD_LIMITS.name.min}
+      maxlength={FIELD_LIMITS.name.max}
+      data-field="name"
+    />
+    <p id="contact-name-error" class="field__error" data-error-for="name" hidden>
+      <span aria-hidden="true">✕</span>
+      <span data-error-text></span>
+    </p>
+  </div>
+
+  <div class="field">
+    <label class="field__label t1" for="contact-email">
+      {fields.email.label} <span class="field__hint">{CONTACT_FORM.requiredHint}</span>
+    </label>
+    <input
+      id="contact-email"
+      class="field__control"
+      type="email"
+      name="email"
+      inputmode="email"
+      autocomplete={fields.email.autocomplete}
+      autocapitalize="off"
+      spellcheck="false"
+      placeholder={fields.email.placeholder}
+      required
+      maxlength={FIELD_LIMITS.email.max}
+      data-field="email"
+    />
+    <p id="contact-email-error" class="field__error" data-error-for="email" hidden>
+      <span aria-hidden="true">✕</span>
+      <span data-error-text></span>
+    </p>
+  </div>
+
+  <div class="field">
+    <label class="field__label t1" for="contact-project">
+      {fields.project.label} <span class="field__hint">{CONTACT_FORM.optionalHint}</span>
+    </label>
+    <input
+      id="contact-project"
+      class="field__control"
+      type="text"
+      name="project"
+      autocomplete={fields.project.autocomplete}
+      placeholder={fields.project.placeholder}
+      maxlength={FIELD_LIMITS.project.max}
+      data-field="project"
+    />
+    <p id="contact-project-error" class="field__error" data-error-for="project" hidden>
+      <span aria-hidden="true">✕</span>
+      <span data-error-text></span>
+    </p>
+  </div>
+
+  <div class="field">
+    <label class="field__label t1" for="contact-question">
+      {fields.question.label} <span class="field__hint">{CONTACT_FORM.requiredHint}</span>
+    </label>
+    <textarea
+      id="contact-question"
+      class="field__control field__control--area"
+      name="message"
+      rows="6"
+      placeholder={fields.question.placeholder}
+      required
+      minlength={FIELD_LIMITS.question.min}
+      maxlength={FIELD_LIMITS.question.max}
+      data-field="question"
+      data-lenis-prevent
+    ></textarea>
+    <p id="contact-question-error" class="field__error" data-error-for="question" hidden>
+      <span aria-hidden="true">✕</span>
+      <span data-error-text></span>
+    </p>
+  </div>
+
+  <div class="contact-form__trap" hidden>
+    <label for="contact-gotcha">{CONTACT_FORM.honeypotLabel}</label>
+    <input
+      id="contact-gotcha"
+      type="text"
+      name="_gotcha"
+      tabindex="-1"
+      autocomplete="off"
+      data-honeypot
+    />
+  </div>
+
+  <button class="button button--signal button--block" type="submit" data-submit>
+    <span data-submit-label>{CONTACT_FORM.submit}</span>
+  </button>
+
+  <p class="contact-form__alert" role="alert" data-form-alert></p>
+</form>
+
+<p class="sr-only" role="status" data-form-status></p>
+
+<!-- Focus lands here on success: the group role and its title give screen readers a name. -->
+<div
+  class="contact-success"
+  role="group"
+  aria-labelledby="contact-success-title"
+  tabindex="-1"
+  data-contact-success
+  hidden
+>
+  <p id="contact-success-title" class="contact-success__title t1">
+    <span aria-hidden="true">✓</span>
+    {CONTACT_FORM.successTitle}
+  </p>
+  <p class="contact-success__detail t3" data-success-detail>
+    {CONTACT_FORM.successFallback}
+  </p>
+</div>
+
+<style>
+  .contact-form {
+    display: grid;
+    gap: var(--space-5);
+  }
+
+  .field {
+    display: grid;
+    gap: var(--space-2);
+  }
+
+  .field__label {
+    color: var(--color-stone);
+  }
+
+  .field__hint {
+    color: var(--color-placeholder);
+  }
+
+  .field__control {
+    width: 100%;
+    min-height: 48px;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-input-border);
+    border-radius: 0;
+    background: var(--color-surface);
+    color: var(--color-off-white);
+    font-family: var(--font-sans);
+    font-size: var(--text-3);
+    line-height: var(--leading-3);
+    transition: border-color var(--duration-fast) ease;
+  }
+
+  .field__control::placeholder {
+    color: var(--color-placeholder);
+    opacity: 1;
+  }
+
+  .field__control:hover {
+    border-color: var(--color-stone);
+  }
+
+  .field__control:focus-visible {
+    border-color: var(--color-signal);
+    outline: var(--gate-rule) solid var(--color-signal);
+    outline-offset: 0;
+  }
+
+  .field__control[aria-invalid='true'] {
+    border-color: var(--color-error);
+  }
+
+  .field__control--area {
+    min-height: 160px;
+    resize: vertical;
+  }
+
+  .field__error {
+    display: flex;
+    gap: var(--space-2);
+    color: var(--color-error);
+    font-size: var(--text-2);
+    line-height: var(--leading-2);
+  }
+
+  .contact-form__alert {
+    color: var(--color-error);
+    font-size: var(--text-2);
+    line-height: var(--leading-2);
+  }
+
+  .contact-success {
+    display: grid;
+    gap: var(--space-3);
+    padding: var(--space-6);
+    border: 1px solid var(--color-hairline);
+    background: var(--color-surface);
+  }
+
+  .contact-success__title {
+    display: flex;
+    gap: var(--space-2);
+    color: var(--color-success);
+  }
+
+  .contact-success__detail {
+    color: var(--color-off-white);
+  }
+</style>

@@ -1,0 +1,162 @@
+---
+import { FIGURES, MANIFESTO } from '../../config/site';
+import { STRIP_LENGTH, odometerCells } from '../../lib/motion/odometer';
+
+/** Each digit strip holds 0–9 twice (see lib/motion/odometer.ts); CSS parks it on its digit. */
+const stripDigits = Array.from({ length: STRIP_LENGTH }, (_, index) => index % 10);
+---
+
+<section
+  id="manifesto"
+  class="section section--dark manifesto"
+  data-theme="dark"
+  aria-labelledby="manifesto-heading"
+>
+  <div class="container manifesto__grid">
+    <p class="eyebrow manifesto__label t1" data-reveal>
+      {MANIFESTO.label}
+    </p>
+    <h2 id="manifesto-heading" class="manifesto__statement t5" data-scrub-words>
+      {MANIFESTO.statement}
+    </h2>
+    <p class="manifesto__body" data-reveal>
+      {MANIFESTO.body}
+    </p>
+
+    <ul class="figures" aria-label={MANIFESTO.figuresLabel}>
+      {FIGURES.map((figure) => (
+        <li class="figure" data-reveal>
+          <p class="figure__value t5" data-odometer>
+            <span class="sr-only">{figure.value}</span>
+            <span class="figure__digits" aria-hidden="true">
+              {odometerCells(figure.value).map((cell) =>
+                cell.kind === 'digit' ? (
+                  <span class="figure__cell">
+                    <span
+                      class="figure__strip"
+                      data-odometer-strip
+                      data-digit={cell.digit}
+                      style={`--digit: ${cell.digit}; --cells: ${STRIP_LENGTH}`}
+                    >
+                      {stripDigits.map((digit) => (
+                        <span class="figure__digit">{digit}</span>
+                      ))}
+                    </span>
+                  </span>
+                ) : (
+                  <span class="figure__glyph">{cell.char}</span>
+                ),
+              )}
+            </span>
+          </p>
+          <p class="figure__label t1">{figure.label}</p>
+          <p class="figure__text t3">{figure.text}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .manifesto__label {
+    color: var(--color-signal);
+  }
+
+  .manifesto__statement {
+    max-width: 24ch;
+    color: var(--color-headline);
+  }
+
+  /* Lead paragraph: T4 size in the regular weight. */
+  .manifesto__body {
+    max-width: 40ch;
+    margin-top: var(--space-6);
+    color: var(--color-stone);
+    font-size: var(--text-4);
+    line-height: var(--leading-4);
+    letter-spacing: var(--tracking-title);
+  }
+
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    margin-top: var(--space-9);
+    border-block: 1px solid var(--color-hairline);
+  }
+
+  /* Wide screens: the statement spans two thirds, the lead sits beside it on its last line. */
+  @media (min-width: 1024px) {
+    .manifesto__grid {
+      display: grid;
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--column-gap);
+    }
+
+    .manifesto__label,
+    .figures {
+      grid-column: 1 / -1;
+    }
+
+    .manifesto__statement {
+      grid-column: 1 / span 8;
+      max-width: 30ch;
+    }
+
+    .manifesto__body {
+      grid-column: 9 / span 4;
+      align-self: end;
+      max-width: none;
+      margin-top: 0;
+    }
+  }
+
+  .figure {
+    display: grid;
+    align-content: start;
+    gap: var(--space-3);
+    padding: var(--space-6) var(--space-5) var(--space-6) 0;
+  }
+
+  @media (min-width: 560px) {
+    .figure {
+      padding-left: var(--space-5);
+      border-left: 1px solid var(--color-hairline);
+    }
+  }
+
+  .figure__value {
+    color: var(--color-headline);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .figure__digits {
+    display: inline-flex;
+  }
+
+  /* One digit window; the strip inside rolls through it (transform only). */
+  .figure__cell {
+    display: inline-block;
+    height: var(--leading-5);
+    overflow: hidden;
+  }
+
+  .figure__strip {
+    display: flex;
+    flex-direction: column;
+    transform: translateY(calc(var(--digit) * -100% / var(--cells)));
+  }
+
+  .figure__digit {
+    display: block;
+    height: var(--leading-5);
+  }
+
+  .figure__label {
+    color: var(--color-signal);
+  }
+
+  .figure__text {
+    max-width: 28ch;
+    color: var(--color-off-white);
+  }
+</style>

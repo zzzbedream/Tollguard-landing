@@ -1,0 +1,304 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import gateSymbol from '../../assets/brand/gate-symbol.png';
+import { CONTACT_CTA, HAS_LIGHT_LOGO, NAV_COPY, NAV_ITEMS, SITE } from '../../config/site';
+
+// The light-background master is picked up automatically once it is added to src/assets/brand/.
+const lightLogos = import.meta.glob<{ default: ImageMetadata }>(
+  '../../assets/brand/gate-symbol-light.{png,svg}',
+  { eager: true },
+);
+const lightLogo = Object.values(lightLogos)[0]?.default;
+const isInvertible = HAS_LIGHT_LOGO && lightLogo !== undefined;
+---
+
+<header
+  class:list={['site-header', { 'site-header--invertible': isInvertible }]}
+  data-site-header
+  data-section-theme="dark"
+  data-compact="false"
+>
+  <div class="site-header__bar container">
+    <a class="site-header__home" href="#top">
+      <Image
+        class="site-header__logo site-header__logo--dark"
+        src={gateSymbol}
+        alt={SITE.logoAlt}
+        height={36}
+        densities={[1, 2]}
+        format="png"
+        loading="eager"
+      />
+      {isInvertible && lightLogo && (
+        <Image
+          class="site-header__logo site-header__logo--light"
+          src={lightLogo}
+          alt=""
+          height={36}
+          densities={[1, 2]}
+          loading="eager"
+        />
+      )}
+    </a>
+    <button
+      class="site-header__menu t1"
+      type="button"
+      aria-expanded="false"
+      aria-controls="site-nav"
+      data-menu-toggle
+    >
+      <span class="site-header__menu-icon" aria-hidden="true"></span>
+      {NAV_COPY.menuButton}
+    </button>
+    <nav id="site-nav" class="site-nav" aria-label={NAV_COPY.navLabel} data-menu-panel>
+      <ul class="site-nav__list">
+        {NAV_ITEMS.map((item) => (
+          <li>
+            <a class="site-nav__link t1" href={item.href} data-nav-link>
+              {item.label}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+    <a class="button button--signal site-header__cta" href={CONTACT_CTA.href}>
+      {CONTACT_CTA.label}
+    </a>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: var(--z-header);
+    height: var(--header-height);
+    background: var(--color-base);
+    color: var(--color-stone);
+    transition:
+      transform var(--duration-normal) var(--ease-out-expo),
+      background-color var(--duration-normal) ease,
+      color var(--duration-normal) ease;
+  }
+
+  /* Hairline appears once compact. */
+  .site-header::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--color-hairline);
+    opacity: 0;
+    transition: opacity var(--duration-normal) ease;
+  }
+
+  /* Compact 72 → 56px with transforms only (no layout shift): the bar moves up 16px and its
+     content down 8px, staying centred in the visible 56px. */
+  .site-header[data-compact='true'] {
+    transform: translateY(calc(var(--header-compact) - var(--header-height)));
+  }
+
+  .site-header[data-compact='true']::after {
+    opacity: 1;
+  }
+
+  .site-header__bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-4);
+    height: 100%;
+    transform: translateY(0);
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .site-header[data-compact='true'] .site-header__bar {
+    transform: translateY(calc((var(--header-height) - var(--header-compact)) / 2));
+  }
+
+  .site-header__home {
+    display: inline-flex;
+    align-items: center;
+    min-width: 44px;
+    min-height: 44px;
+    margin-right: auto;
+  }
+
+  .site-header__logo {
+    width: auto;
+    height: 36px;
+  }
+
+  .site-header__logo--light {
+    display: none;
+  }
+
+  .site-nav__list {
+    display: flex;
+    gap: var(--space-6);
+  }
+
+  .site-nav__link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    color: var(--color-stone);
+    transition: color var(--duration-fast) ease;
+  }
+
+  .site-nav__link::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 10px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .site-nav__link:hover {
+    color: var(--color-headline);
+  }
+
+  .site-nav__link:hover::after {
+    transform: scaleX(1);
+  }
+
+  /* Current section: the 2px Gate Rule. */
+  .site-nav__link[aria-current='true'] {
+    color: var(--color-headline);
+  }
+
+  .site-nav__link[aria-current='true']::after {
+    height: var(--gate-rule);
+    background: var(--color-signal);
+    transform: scaleX(1);
+  }
+
+  .site-header__menu {
+    display: none;
+  }
+
+  .site-header__menu-icon,
+  .site-header__menu-icon::before {
+    display: block;
+    width: 14px;
+    height: 1px;
+    background: currentColor;
+    transition: transform var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .site-header__menu-icon {
+    position: relative;
+    transform: translateY(-3px);
+  }
+
+  .site-header__menu-icon::before {
+    content: '';
+    position: absolute;
+    top: 6px;
+  }
+
+  .site-header__menu[aria-expanded='true'] .site-header__menu-icon {
+    transform: translateY(3px) rotate(45deg);
+  }
+
+  .site-header__menu[aria-expanded='true'] .site-header__menu-icon::before {
+    transform: translateY(-6px) rotate(-90deg);
+  }
+
+  @media (max-width: 767.98px) {
+    .site-header__menu {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 44px;
+      padding: 0 var(--space-3);
+      border: 1px solid var(--color-hairline);
+      border-radius: 0;
+      background: none;
+      color: var(--color-stone);
+    }
+
+    .site-header__menu:hover {
+      color: var(--color-headline);
+      border-color: var(--color-input-border);
+    }
+
+    .site-nav {
+      display: none;
+      position: absolute;
+      top: 100%;
+      inset-inline: 0;
+      padding: var(--space-2) var(--gutter) var(--space-5);
+      background: var(--color-base);
+      border-top: 1px solid var(--color-hairline);
+      border-bottom: 1px solid var(--color-hairline);
+    }
+
+    /* The bar is translated 8px down while compact; keep the panel flush with the bar. */
+    .site-header[data-compact='true'] .site-nav {
+      top: calc(100% - (var(--header-height) - var(--header-compact)) / 2);
+    }
+
+    .site-header[data-menu-open='true'] .site-nav {
+      display: block;
+    }
+
+    .site-nav__list {
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .site-nav__link {
+      width: 100%;
+      min-height: 48px;
+      border-bottom: 1px solid var(--color-hairline);
+    }
+
+    .site-nav__link::after {
+      inset: auto auto -1px 0;
+      width: 48px;
+    }
+
+    .site-header__cta {
+      padding-inline: var(--space-4);
+    }
+  }
+
+  /* Light inversion over the Production Guarantees section, once the light logo exists. */
+  .site-header--invertible[data-section-theme='light'] {
+    background: var(--color-off-white);
+    color: var(--color-ink);
+  }
+
+  .site-header--invertible[data-section-theme='light']::after {
+    background: var(--color-stone);
+  }
+
+  .site-header--invertible[data-section-theme='light'] .site-nav__link,
+  .site-header--invertible[data-section-theme='light'] .site-nav__link:hover,
+  .site-header--invertible[data-section-theme='light'] .site-nav__link[aria-current='true'],
+  .site-header--invertible[data-section-theme='light'] .site-header__menu {
+    color: var(--color-ink);
+  }
+
+  .site-header--invertible[data-section-theme='light'] .site-nav__link[aria-current='true']::after {
+    background: var(--color-signal-on-light);
+  }
+
+  .site-header--invertible[data-section-theme='light'] :focus-visible {
+    outline-color: var(--color-signal-on-light);
+  }
+
+  .site-header--invertible[data-section-theme='light'] .site-header__logo--dark {
+    display: none;
+  }
+
+  .site-header--invertible[data-section-theme='light'] .site-header__logo--light {
+    display: block;
+  }
+</style>
