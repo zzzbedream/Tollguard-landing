@@ -56,6 +56,8 @@ docs-internos/
 
 # deploy tooling
 .vercel/
+.amplify/
+.omega/
 
 # OS-specific files
 .DS_Store
