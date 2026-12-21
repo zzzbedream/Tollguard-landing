@@ -39,9 +39,9 @@ describe('content security policy', () => {
     expect(CONTENT_SECURITY_POLICY).toContain("script-src 'self';");
   });
 
-  it('lets the form reach Formspree and nothing else off-site', () => {
-    expect(CSP_DIRECTIVES['connect-src']).toBe("'self' https://formspree.io");
-    expect(CSP_DIRECTIVES['form-action']).toBe('https://formspree.io');
+  it('lets the form reach Web3Forms and nothing else off-site', () => {
+    expect(CSP_DIRECTIVES['connect-src']).toBe("'self' https://api.web3forms.com");
+    expect(CSP_DIRECTIVES['form-action']).toBe('https://api.web3forms.com');
   });
 
   it('blocks framing, plugins and base-tag hijacking', () => {

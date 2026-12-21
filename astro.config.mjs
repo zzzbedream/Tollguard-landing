@@ -18,10 +18,9 @@ export default defineConfig({
   server: ({ command }) => (command === 'preview' ? { headers: { ...SECURITY_HEADERS } } : {}),
   env: {
     schema: {
-      PUBLIC_FORMSPREE_ENDPOINT: envField.string({
+      PUBLIC_WEB3FORMS_ACCESS_KEY: envField.string({
         context: 'client',
         access: 'public',
-        url: true,
         optional: true,
       }),
       PUBLIC_SITE_URL: envField.string({

@@ -1,10 +1,10 @@
 import { test as base, expect, type ConsoleMessage } from '@playwright/test';
-import { E2E_FORMSPREE_ENDPOINT } from './constants';
+import { E2E_WEB3FORMS_ENDPOINT } from './constants';
 
 /**
  * Every spec imports `test` from here. It fails a test on any console error, uncaught exception
  * or Content-Security-Policy violation. The one expected console error is the browser's own
- * "Failed to load resource" line when a spec makes the mocked Formspree endpoint fail.
+ * "Failed to load resource" line when a spec makes the mocked Web3Forms endpoint fail.
  *
  * WebGL is off unless a spec opts in with `test.use({ webgl: true })`: the page then shows its
  * static poster, exactly as for visitors without WebGL. Dozens of parallel pages each starting
@@ -12,10 +12,10 @@ import { E2E_FORMSPREE_ENDPOINT } from './constants';
  * checks the scene pays for it.
  */
 
-function isMockedFormspreeFailure(message: ConsoleMessage): boolean {
+function isMockedWeb3FormsFailure(message: ConsoleMessage): boolean {
   return (
-    message.location().url.startsWith(E2E_FORMSPREE_ENDPOINT) ||
-    message.text().includes(E2E_FORMSPREE_ENDPOINT)
+    message.location().url.startsWith(E2E_WEB3FORMS_ENDPOINT) ||
+    message.text().includes(E2E_WEB3FORMS_ENDPOINT)
   );
 }
 
@@ -54,7 +54,7 @@ export const test = base.extend<Fixtures>({
     async ({ page }, use) => {
       const problems: string[] = [];
       page.on('console', (message) => {
-        if (message.type() === 'error' && !isMockedFormspreeFailure(message)) {
+        if (message.type() === 'error' && !isMockedWeb3FormsFailure(message)) {
           problems.push(`console error: ${message.text()}`);
         }
       });

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright';
 import type { Page } from '@playwright/test';
 import { HEADER_COMPACT_PX, PALETTE } from './support/constants';
 import { expect, test } from './support/fixtures';
-import { gotoHome, mockFormspree, tabTo } from './support/helpers';
+import { gotoHome, mockWeb3Forms, tabTo } from './support/helpers';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 
@@ -56,7 +56,7 @@ test.describe('accessibility (axe, WCAG 2.2 A/AA)', () => {
   });
 
   test('with the confirmation shown', async ({ page }) => {
-    await mockFormspree(page, { status: 200 });
+    await mockWeb3Forms(page, { status: 200 });
     await page.locator('#contact-name').fill('Ada Lovelace');
     await page.locator('#contact-email').fill('ada@example.com');
     await page.locator('#contact-question').fill('How does settlement work in USDCx?');

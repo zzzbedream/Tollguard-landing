@@ -1,6 +1,6 @@
 import type { FieldErrors, FieldName, InquiryInput } from './validation';
 
-/** Sends an inquiry to the Formspree JSON endpoint and classifies every outcome. */
+/** Sends an inquiry to the Web3Forms JSON endpoint and classifies every outcome. */
 
 export type SubmitFailureKind = 'config' | 'rejected' | 'server' | 'network' | 'timeout';
 
@@ -16,6 +16,7 @@ export type SubmitResult =
 export type FetchLike = (url: string, init: RequestInit) => Promise<Response>;
 
 export interface SubmitOptions {
+  readonly accessKey?: string;
   readonly fetchImpl?: FetchLike;
   readonly timeoutMs?: number;
 }
@@ -29,11 +30,13 @@ export const INQUIRY_MESSAGES: Readonly<Record<SubmitFailureKind, string>> = {
 };
 
 export const SUBMIT_TIMEOUT_MS = 10_000;
+export const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
 
-const ALLOWED_HOST = 'formspree.io';
-const FORM_PATH = /^\/f\/[A-Za-z0-9_-]+\/?$/;
+const ALLOWED_HOST = 'api.web3forms.com';
+const FORM_PATH = /^\/submit\/?$/;
+const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Formspree field names → form fields. The question is sent as `message`. */
+/** Remote field names → form fields. The question is sent as `message`. */
 const REMOTE_FIELDS: Readonly<Record<string, FieldName>> = {
   name: 'name',
   email: 'email',
@@ -41,7 +44,7 @@ const REMOTE_FIELDS: Readonly<Record<string, FieldName>> = {
   message: 'question',
 };
 
-/** Only https://formspree.io/f/<form-id> is accepted (the CSP allows nothing else). */
+/** Only https://api.web3forms.com/submit is accepted (the CSP allows nothing else). */
 export function isAllowedEndpoint(endpoint: string | undefined): boolean {
   if (!endpoint) return false;
   try {
@@ -56,6 +59,11 @@ export function isAllowedEndpoint(endpoint: string | undefined): boolean {
   } catch {
     return false;
   }
+}
+
+/** Web3Forms access keys are UUIDs. */
+export function isValidAccessKey(accessKey: string | undefined): boolean {
+  return Boolean(accessKey && UUID_PATTERN.test(accessKey.trim()));
 }
 
 function failure(kind: SubmitFailureKind, fieldErrors?: FieldErrors): SubmitResult {
@@ -73,20 +81,23 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-/** Reads Formspree's `{ errors: [{ field, message }] }` body; unknown shapes yield {}. */
-async function readFieldErrors(response: Response): Promise<FieldErrors> {
+/** Reads `{ errors: [{ field, message }] }` from a parsed JSON body; unknown shapes yield {}. */
+function extractFieldErrors(body: unknown): FieldErrors {
+  if (!isRecord(body) || !Array.isArray(body.errors)) return {};
+  return body.errors.reduce<FieldErrors>((found, entry: unknown) => {
+    if (!isRecord(entry) || typeof entry.field !== 'string') return found;
+    // Own keys only: "toString" or "constructor" must not reach the inherited object members.
+    const field = Object.hasOwn(REMOTE_FIELDS, entry.field) ? REMOTE_FIELDS[entry.field] : null;
+    const message = typeof entry.message === 'string' ? entry.message : '';
+    return field && message ? { ...found, [field]: toSentence(message) } : found;
+  }, {});
+}
+
+async function readJsonBody(response: Response): Promise<unknown> {
   try {
-    const body: unknown = await response.json();
-    if (!isRecord(body) || !Array.isArray(body.errors)) return {};
-    return body.errors.reduce<FieldErrors>((found, entry: unknown) => {
-      if (!isRecord(entry) || typeof entry.field !== 'string') return found;
-      // Own keys only: "toString" or "constructor" must not reach the inherited object members.
-      const field = Object.hasOwn(REMOTE_FIELDS, entry.field) ? REMOTE_FIELDS[entry.field] : null;
-      const message = typeof entry.message === 'string' ? entry.message : '';
-      return field && message ? { ...found, [field]: toSentence(message) } : found;
-    }, {});
+    return await response.json();
   } catch {
-    return {};
+    return null;
   }
 }
 
@@ -95,9 +106,10 @@ const defaultFetch: FetchLike = (url, init) => fetch(url, init);
 export async function submitInquiry(
   endpoint: string | undefined,
   input: InquiryInput,
-  { fetchImpl = defaultFetch, timeoutMs = SUBMIT_TIMEOUT_MS }: SubmitOptions = {},
+  { accessKey, fetchImpl = defaultFetch, timeoutMs = SUBMIT_TIMEOUT_MS }: SubmitOptions = {},
 ): Promise<SubmitResult> {
-  if (!isAllowedEndpoint(endpoint)) return failure('config');
+  const trimmedKey = accessKey?.trim();
+  if (!isAllowedEndpoint(endpoint) || !isValidAccessKey(trimmedKey)) return failure('config');
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -106,17 +118,28 @@ export async function submitInquiry(
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
       body: JSON.stringify({
+        access_key: trimmedKey,
+        subject: 'Tollguard inquiry',
+        from_name: 'Tollguard',
         name: input.name,
         email: input.email,
         project: input.project,
         message: input.question,
-        _subject: 'Tollguard inquiry',
+        botcheck: '',
       }),
       signal: controller.signal,
     });
-    if (response.ok) return { ok: true };
+    if (response.ok) {
+      const body = await readJsonBody(response);
+      if (controller.signal.aborted) return failure('timeout');
+      if (isRecord(body) && body.success === false) {
+        return failure('rejected', extractFieldErrors(body));
+      }
+      return { ok: true };
+    }
     if (response.status >= 400 && response.status < 500) {
-      const fieldErrors = await readFieldErrors(response);
+      const body = await readJsonBody(response);
+      const fieldErrors = extractFieldErrors(body);
       // The deadline can pass while the body is still arriving: that is a timeout, not a refusal.
       return controller.signal.aborted ? failure('timeout') : failure('rejected', fieldErrors);
     }

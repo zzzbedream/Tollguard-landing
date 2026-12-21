@@ -20,12 +20,17 @@ import {
 type FieldControl = HTMLInputElement | HTMLTextAreaElement;
 
 export interface ContactFormDeps {
-  readonly submit: (endpoint: string | undefined, input: InquiryInput) => Promise<SubmitResult>;
+  readonly submit: (
+    endpoint: string | undefined,
+    input: InquiryInput,
+    accessKey?: string,
+  ) => Promise<SubmitResult>;
 }
 
 interface FormParts {
   readonly form: HTMLFormElement;
   readonly controls: ReadonlyMap<FieldName, FieldControl>;
+  readonly accessKey: HTMLInputElement | null;
   readonly alert: HTMLElement | null;
   readonly status: HTMLElement | null;
   readonly submitButton: HTMLElement | null;
@@ -54,6 +59,7 @@ function collectParts(form: HTMLFormElement): FormParts {
   return {
     form,
     controls,
+    accessKey: form.querySelector<HTMLInputElement>('input[name="access_key"]'),
     alert: form.querySelector('[data-form-alert]'),
     status: scope.querySelector('[data-form-status]'),
     submitButton: form.querySelector('[data-submit]'),
@@ -123,9 +129,10 @@ async function send(
   deps: ContactFormDeps,
   endpoint: string | undefined,
   input: InquiryInput,
+  accessKey: string | undefined,
 ): Promise<SubmitResult> {
   try {
-    return await deps.submit(endpoint, input);
+    return await deps.submit(endpoint, input, accessKey);
   } catch (error) {
     console.error('[contact] The inquiry could not be sent.', error);
     return { ok: false, kind: 'network', message: INQUIRY_MESSAGES.network };
@@ -139,7 +146,9 @@ function showFailure(parts: FormParts, result: Exclude<SubmitResult, { ok: true 
 
 export function initContactForm(
   form: HTMLFormElement,
-  deps: ContactFormDeps = { submit: submitInquiry },
+  deps: ContactFormDeps = {
+    submit: (endpoint, input, accessKey) => submitInquiry(endpoint, input, { accessKey }),
+  },
 ): () => void {
   const parts = collectParts(form);
   let pending = false;
@@ -194,7 +203,12 @@ export function initContactForm(
     pending = true;
     announcing = false;
     setPending(parts, true);
-    const result = await send(deps, form.getAttribute('action') ?? undefined, input);
+    const result = await send(
+      deps,
+      form.getAttribute('action') ?? undefined,
+      input,
+      parts.accessKey?.value.trim() || undefined,
+    );
     pending = false;
     setPending(parts, false);
     if (result.ok) showSuccess(parts, input);

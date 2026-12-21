@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { E2E_FORMSPREE_ENDPOINT, E2E_PORT } from './tests/e2e/support/constants';
+import { E2E_PORT, E2E_WEB3FORMS_ACCESS_KEY } from './tests/e2e/support/constants';
 
 const isCI = Boolean(process.env.CI);
 /** Opt-in for fast local iteration: reuse a preview that is already running on E2E_PORT. */
@@ -44,6 +44,6 @@ export default defineConfig({
     url: `http://localhost:${E2E_PORT}`,
     reuseExistingServer: reuseServer,
     timeout: 180_000,
-    env: { PUBLIC_FORMSPREE_ENDPOINT: E2E_FORMSPREE_ENDPOINT },
+    env: { PUBLIC_WEB3FORMS_ACCESS_KEY: E2E_WEB3FORMS_ACCESS_KEY },
   },
 });

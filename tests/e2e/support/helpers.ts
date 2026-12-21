@@ -1,5 +1,5 @@
 import { expect, type Locator, type Page, type Route } from '@playwright/test';
-import { E2E_FORMSPREE_ENDPOINT, HEADER_COMPACT_PX } from './constants';
+import { E2E_WEB3FORMS_ENDPOINT, HEADER_COMPACT_PX } from './constants';
 
 export async function gotoHome(page: Page): Promise<void> {
   await page.goto('/');
@@ -163,14 +163,14 @@ export function visibleFigureValues(page: Page): Promise<string[]> {
   );
 }
 
-export interface FormspreeReply {
+export interface Web3FormsReply {
   readonly status?: number;
   readonly body?: unknown;
   /** Make the request fail at the network level instead of answering it. */
   readonly abort?: boolean;
 }
 
-export interface FormspreeMock {
+export interface Web3FormsMock {
   /** JSON bodies of the POSTs received so far. */
   readonly posts: readonly unknown[];
   /** Lets a held reply go out (see `hold`). */
@@ -184,14 +184,14 @@ const CORS_HEADERS = {
 };
 
 /**
- * Intercepts the Formspree endpoint, CORS preflight included. With `hold`, the reply waits for
+ * Intercepts the Web3Forms endpoint, CORS preflight included. With `hold`, the reply waits for
  * `release()`, so a spec can assert the pending state without racing a timer.
  */
-export async function mockFormspree(
+export async function mockWeb3Forms(
   page: Page,
-  reply: FormspreeReply,
+  reply: Web3FormsReply,
   { hold = false } = {},
-): Promise<FormspreeMock> {
+): Promise<Web3FormsMock> {
   const posts: unknown[] = [];
   let release: () => void = () => undefined;
   const released = hold
@@ -200,7 +200,7 @@ export async function mockFormspree(
       })
     : Promise.resolve();
 
-  await page.route(`${E2E_FORMSPREE_ENDPOINT}**`, async (route: Route) => {
+  await page.route(`${E2E_WEB3FORMS_ENDPOINT}**`, async (route: Route) => {
     const request = route.request();
     if (request.method() === 'OPTIONS') {
       await route.fulfill({ status: 204, headers: CORS_HEADERS });
@@ -216,7 +216,12 @@ export async function mockFormspree(
     await route.fulfill({
       status,
       headers: { ...CORS_HEADERS, 'Content-Type': 'application/json' },
-      body: JSON.stringify(reply.body ?? { ok: status < 400 }),
+      body: JSON.stringify(
+        reply.body ?? {
+          success: status < 400,
+          message: status < 400 ? 'Email sent successfully!' : 'Rejected',
+        },
+      ),
     });
   });
 

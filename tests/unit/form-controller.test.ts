@@ -1,7 +1,8 @@
 import { initContactForm } from '../../src/lib/contact/form-controller';
 import { INQUIRY_MESSAGES, type SubmitResult } from '../../src/lib/contact/submit-inquiry';
 
-const ENDPOINT = 'https://formspree.io/f/test123';
+const ENDPOINT = 'https://api.web3forms.com/submit';
+const ACCESS_KEY = '00000000-0000-4000-8000-000000000000';
 
 function field(name: string, dataField: string, tag: 'input' | 'textarea' = 'input'): string {
   const control =
@@ -22,11 +23,12 @@ function renderForm(action: string | null = ENDPOINT): HTMLFormElement {
   document.body.innerHTML = `
     <div>
       <form data-contact-form ${action ? `action="${action}"` : ''} method="POST">
+        ${action ? `<input type="hidden" name="access_key" value="${ACCESS_KEY}" />` : ''}
         ${field('name', 'name')}
         ${field('email', 'email')}
         ${field('project', 'project')}
         ${field('message', 'question', 'textarea')}
-        <input name="_gotcha" data-honeypot />
+        <input name="botcheck" data-honeypot />
         <p data-form-alert role="alert"></p>
         <button type="submit" data-submit><span data-submit-label>SEND INQUIRY</span></button>
       </form>
@@ -202,12 +204,16 @@ describe('initContactForm', () => {
 
     submit(form);
 
-    expect(submitFn).toHaveBeenCalledWith(ENDPOINT, {
-      name: 'Ada Lovelace',
-      email: 'ada@company.com',
-      project: 'Weather API',
-      question: 'How do I gate one endpoint with x402?',
-    });
+    expect(submitFn).toHaveBeenCalledWith(
+      ENDPOINT,
+      {
+        name: 'Ada Lovelace',
+        email: 'ada@company.com',
+        project: 'Weather API',
+        question: 'How do I gate one endpoint with x402?',
+      },
+      ACCESS_KEY,
+    );
     const button = document.querySelector('[data-submit]')!;
     expect(form.getAttribute('aria-busy')).toBe('true');
     expect(button.getAttribute('aria-disabled')).toBe('true');
@@ -348,7 +354,7 @@ describe('initContactForm', () => {
 
     submit(form);
 
-    expect(submitFn).toHaveBeenCalledWith(undefined, expect.any(Object));
+    expect(submitFn).toHaveBeenCalledWith(undefined, expect.any(Object), undefined);
   });
 
   it('stops listening after cleanup', () => {

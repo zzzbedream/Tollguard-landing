@@ -1,8 +1,8 @@
 # Tollguard landing
 
 The official landing page for Tollguard, open-source x402 seller-side middleware on Stacks.
-It is a single static page built with Astro 7 and TypeScript, deployed on Vercel, and its contact
-form posts to Formspree.
+It is a single static page built with Astro 7 and TypeScript, deployed on Vercel or AWS Amplify,
+and its contact form posts to Web3Forms.
 
 ## Requirements
 
@@ -38,16 +38,16 @@ retries twice); to keep one for a local failure, run `npx playwright test --trac
 Both variables are public by design: they are inlined into the static build, so never put
 secrets in them. See `.env.example`.
 
-| Variable                    | Purpose                                                                                                                          |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `PUBLIC_FORMSPREE_ENDPOINT` | The Formspree form URL (`https://formspree.io/f/<form-id>`). Without it the form tells visitors that inquiries are not open yet. |
-| `PUBLIC_SITE_URL`           | Origin for the canonical link and Open Graph URLs. Falls back to Vercel's production domain, then to `https://tollguard.dev`.    |
+| Variable                      | Purpose                                                                                                                               |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `PUBLIC_WEB3FORMS_ACCESS_KEY` | The Web3Forms access key (UUID from https://docs.web3forms.com/). Without it the form tells visitors that inquiries are not open yet. |
+| `PUBLIC_SITE_URL`             | Origin for the canonical link and Open Graph URLs. Falls back to Vercel's production domain, then to `https://tollguard.dev`.         |
 
-## Deploying on Vercel
+## Deploying on Vercel / AWS Amplify
 
-1. Import the repository; the Astro preset needs no changes.
-2. Set `PUBLIC_FORMSPREE_ENDPOINT` and `PUBLIC_SITE_URL` for the production environment.
-3. In Formspree, restrict the form to the production domain.
+1. Import the repository; the Astro preset (or `amplify.jsonc` on Amplify) needs no changes.
+2. Set `PUBLIC_WEB3FORMS_ACCESS_KEY` and `PUBLIC_SITE_URL` for the production environment.
+3. In Web3Forms, restrict allowed domains to your production domain.
 
 `vercel.json` sends the security headers (CSP with `script-src 'self'`, HSTS and others) and
 caches `/_astro/*` as immutable. The headers are defined once in `config/security-headers.mjs`;
@@ -60,7 +60,7 @@ config/            security headers and the site-URL resolver (shared by Astro a
 src/config/site.ts all page copy and feature flags (HAS_LIGHT_LOGO, ESCROW_PROTOCOL_NAME)
 src/components/    header, hero (CSS poster + lazy WebGL scene), manifesto, how it works, guarantees,
                    ecosystem, use cases, questions (FAQ), contact, footer
-src/lib/contact/   form validation, Formspree submission and the form controller
+src/lib/contact/   form validation, Web3Forms submission and the form controller
 src/lib/motion/    smooth scrolling, scroll reveals, word scrub, rolling figures, scrollytelling
                    steps, the pinned gallery and motion / WebGL / Save-Data detection
 src/scripts/       page entry: progressive enhancement first, motion and WebGL loaded on demand

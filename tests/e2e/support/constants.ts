@@ -6,8 +6,9 @@
  */
 export const E2E_PORT = 4329;
 
-/** Endpoint baked into the E2E build; every request to it is intercepted with page.route. */
-export const E2E_FORMSPREE_ENDPOINT = 'https://formspree.io/f/e2e-test';
+/** Web3Forms endpoint and dummy UUID baked into the E2E build; intercepted with page.route. */
+export const E2E_WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+export const E2E_WEB3FORMS_ACCESS_KEY = '00000000-0000-4000-8000-000000000000';
 
 /** Computed colors, as getComputedStyle reports them. */
 export const PALETTE = {

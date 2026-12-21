@@ -1,6 +1,7 @@
 import type { Page } from '@playwright/test';
+import { E2E_WEB3FORMS_ACCESS_KEY } from './support/constants';
 import { expect, test } from './support/fixtures';
-import { gotoHome, mockFormspree } from './support/helpers';
+import { gotoHome, mockWeb3Forms } from './support/helpers';
 
 const VALID = {
   name: 'Ada Lovelace',
@@ -50,7 +51,7 @@ test.describe('contact form', () => {
   });
 
   test('a successful inquiry shows the pending state, then the confirmation', async ({ page }) => {
-    const formspree = await mockFormspree(page, { status: 200 }, { hold: true });
+    const web3forms = await mockWeb3Forms(page, { status: 200 }, { hold: true });
     await fillForm(page);
     await submit(page).click();
 
@@ -59,7 +60,7 @@ test.describe('contact form', () => {
     await expect(submit(page)).toHaveAttribute('aria-disabled', 'true');
     await expect(page.locator('[data-form-status]')).toHaveText('Sending your inquiry…');
 
-    formspree.release();
+    web3forms.release();
 
     const success = page.locator('[data-contact-success]');
     await expect(success).toBeVisible();
@@ -70,19 +71,22 @@ test.describe('contact form', () => {
       'Thanks, Ada Lovelace. We’ll reply to ada@example.com.',
     );
     await expect(page.locator('form[data-contact-form]')).toBeHidden();
-    expect(formspree.posts).toEqual([
+    expect(web3forms.posts).toEqual([
       {
+        access_key: E2E_WEB3FORMS_ACCESS_KEY,
+        subject: 'Tollguard inquiry',
+        from_name: 'Tollguard',
         name: VALID.name,
         email: VALID.email,
         project: VALID.project,
         message: VALID.question,
-        _subject: 'Tollguard inquiry',
+        botcheck: '',
       },
     ]);
   });
 
   test('a rejected inquiry explains why and keeps every value', async ({ page }) => {
-    await mockFormspree(page, {
+    await mockWeb3Forms(page, {
       status: 422,
       body: { errors: [{ field: 'email', code: 'TYPE_EMAIL', message: 'should be an email' }] },
     });
@@ -105,7 +109,7 @@ test.describe('contact form', () => {
   });
 
   test('a network failure says so and keeps the form', async ({ page }) => {
-    await mockFormspree(page, { abort: true });
+    await mockWeb3Forms(page, { abort: true });
     await fillForm(page);
     await submit(page).click();
 

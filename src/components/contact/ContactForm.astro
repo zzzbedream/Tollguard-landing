@@ -1,7 +1,7 @@
 ---
-import { PUBLIC_FORMSPREE_ENDPOINT } from 'astro:env/client';
-import { CONTACT_FORM } from '../../config/site';
-import { isAllowedEndpoint } from '../../lib/contact/submit-inquiry';
+import { PUBLIC_WEB3FORMS_ACCESS_KEY } from 'astro:env/client';
+import { CONTACT_FORM, SITE } from '../../config/site';
+import { WEB3FORMS_ENDPOINT, isValidAccessKey } from '../../lib/contact/submit-inquiry';
 import { FIELD_LIMITS } from '../../lib/contact/validation';
 
 interface Props {
@@ -10,13 +10,14 @@ interface Props {
 }
 
 const { labelledBy } = Astro.props;
-const endpoint = isAllowedEndpoint(PUBLIC_FORMSPREE_ENDPOINT)
-  ? PUBLIC_FORMSPREE_ENDPOINT
+const accessKey = isValidAccessKey(PUBLIC_WEB3FORMS_ACCESS_KEY)
+  ? PUBLIC_WEB3FORMS_ACCESS_KEY!.trim()
   : undefined;
+const endpoint = accessKey ? WEB3FORMS_ENDPOINT : undefined;
 
-if (!endpoint) {
+if (!accessKey) {
   console.warn(
-    '[contact] PUBLIC_FORMSPREE_ENDPOINT is missing or is not a Formspree form URL: the form will tell visitors inquiries are not open yet.',
+    '[contact] PUBLIC_WEB3FORMS_ACCESS_KEY is missing or is not a valid Web3Forms UUID: the form will tell visitors inquiries are not open yet.',
   );
 }
 
@@ -30,7 +31,9 @@ const { fields } = CONTACT_FORM;
   aria-labelledby={labelledBy}
   data-contact-form
 >
-  <input type="hidden" name="_subject" value={CONTACT_FORM.subject} />
+  {accessKey && <input type="hidden" name="access_key" value={accessKey} />}
+  <input type="hidden" name="subject" value={CONTACT_FORM.subject} />
+  <input type="hidden" name="from_name" value={SITE.name} />
 
   <div class="field">
     <label class="field__label t1" for="contact-name">
@@ -125,7 +128,7 @@ const { fields } = CONTACT_FORM;
     <input
       id="contact-gotcha"
       type="text"
-      name="_gotcha"
+      name="botcheck"
       tabindex="-1"
       autocomplete="off"
       data-honeypot
