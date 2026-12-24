@@ -15,7 +15,7 @@ interface AccordionCase {
 
 const ACCORDIONS: readonly AccordionCase[] = [
   {
-    name: 'production guarantees',
+    name: 'payment guarantees',
     prefix: 'guarantee',
     rows: ['01', '02', '03'],
     initiallyOpen: ['01'],

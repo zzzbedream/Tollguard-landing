@@ -1,5 +1,5 @@
 /**
- * WAI-ARIA accordion for the production-guarantees index: one row open at a time,
+ * WAI-ARIA accordion for the payment-guarantees index: one row open at a time,
  * Arrow / Home / End move between triggers, and collapsed panels use
  * hidden="until-found" so find-in-page can reveal (and open) them.
  * Height changes instantly; CSS animates only the panel content (transform / opacity).

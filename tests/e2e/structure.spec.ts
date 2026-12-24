@@ -14,19 +14,19 @@ test.describe('page structure', () => {
     await gotoHome(page);
   });
 
-  test('renders the hero copy from the brief', async ({ page }) => {
+  test('renders the hero copy', async ({ page }) => {
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'THE PAYMENT GATE FOR AI AGENTS.',
     );
     await expect(page.locator('.hero__cue')).toHaveText('SCROLL // x402 PROTOCOL');
     await expect(page.locator('.hero__descriptor')).toHaveText(
-      'Open-source x402 middleware on Stacks. Turn agent traffic into real sBTC & USDCx utility.',
+      'Open-source x402 middleware on Stacks. Turn agent traffic into real sBTC utility.',
     );
   });
 
   test('renders the copy of every section', async ({ page }) => {
     const protocol = page.locator('#protocol');
-    await expect(protocol.locator('.guarantees__label')).toHaveText('[01] PRODUCTION GUARANTEES');
+    await expect(protocol.locator('.guarantees__label')).toHaveText('[01] PAYMENT GUARANTEES');
     await expect(protocol.getByRole('heading', { level: 2 })).toHaveText(
       'Built for independent APIs.',
     );
@@ -38,7 +38,7 @@ test.describe('page structure', () => {
     await expect(protocol.locator('.g-row__summary')).toHaveText([
       'Each payment unlocks exactly one response',
       'Paid content isn’t leaked through caches',
-      'Settlement status is always clear in sBTC & USDCx',
+      'Settlement status is always clear in sBTC',
     ]);
 
     const ecosystem = page.locator('#ecosystem');
@@ -62,7 +62,7 @@ test.describe('page structure', () => {
       'Open infrastructure for the agent economy.',
     );
     await expect(about.locator('.about__body')).toHaveText(
-      'We build open-source middleware on Stacks so independent data providers and LATAM API businesses can monetize AI agent traffic in sBTC and USDCx safely in production.',
+      'We build open-source middleware on Stacks so independent data providers and LATAM API businesses can safely monetize AI agent traffic in sBTC, with USDCx on the roadmap.',
     );
     await expect(page.locator('#contact-heading')).toHaveText('CONTACT US // ASK YOUR QUESTIONS');
     await expect(page.locator('footer')).toHaveText(

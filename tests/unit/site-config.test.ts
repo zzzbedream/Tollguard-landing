@@ -47,6 +47,10 @@ describe('site copy guardrails', () => {
   it('never mentions toll booths, barriers, cars or shields', () => {
     expect(COPY.filter((text) => /toll\s*booth|barrier|\bcars?\b|shield/i.test(text))).toEqual([]);
   });
+
+  it('makes no production claim while the app runs on Stacks testnet', () => {
+    expect(COPY.filter((text) => /\bproduction\b/i.test(text))).toEqual([]);
+  });
 });
 
 describe('protocol copy matches the app', () => {
@@ -68,20 +72,27 @@ describe('protocol copy matches the app', () => {
     expect(transcript.filter((line) => line.includes('USDCx'))).toEqual([]);
   });
 
-  // Lines quoted from the brief (and the labels naming the topics) keep both assets; every
-  // other mention of USDCx says it is coming, because the app settles sBTC only for now.
-  it('mentions USDCx only in the brief’s lines or as roadmap', () => {
-    const named = new Set<string>([
-      site.SITE.description,
-      site.HERO.descriptor,
-      site.GUARANTEES[2]!.summary,
+  // Only the labels naming the topics list USDCx as a subject; every other mention says it is
+  // coming, because the app settles sBTC only for now.
+  it('mentions USDCx only in topic labels or as roadmap', () => {
+    const labels = new Set<string>([
       site.FAQ_SECTION.label,
-      site.ABOUT_SECTION.body,
       site.CONTACT_FORM.fields.question.label,
     ]);
-    const drafts = COPY.filter((text) => text.includes('USDCx') && !named.has(text));
-    expect(drafts.length).toBeGreaterThan(0);
-    expect(drafts.filter((text) => !/roadmap/i.test(text))).toEqual([]);
+    const mentions = COPY.filter((text) => text.includes('USDCx') && !labels.has(text));
+    expect(mentions.length).toBeGreaterThan(0);
+    expect(mentions.filter((text) => !/roadmap/i.test(text))).toEqual([]);
+  });
+
+  // The app has no idempotency key: a confirmed purchase whose delivery is pending resumes once,
+  // and any later attempt is refused with 409 PAYMENT_REPLAY.
+  it('describes the replay rule the app enforces', () => {
+    expect(COPY.filter((text) => /idempoten/i.test(text))).toEqual([]);
+    expect(GUARANTEES[0]?.code).toEqual([
+      'receipt: single-use, bound to one request',
+      'confirmed, not delivered → resume once',
+      'replayed receipt → 409 Conflict',
+    ]);
   });
 
   it('counts the framework adapters the app ships', () => {
@@ -107,11 +118,11 @@ describe('navigation', () => {
 });
 
 describe('guarantees', () => {
-  it('lists the three guarantees in order with the brief’s summaries', () => {
+  it('lists the three guarantees in order with their summaries', () => {
     expect(GUARANTEES.map(({ index, title, summary }) => [index, title, summary])).toEqual([
       ['01', '1:1 Response Lock', 'Each payment unlocks exactly one response'],
       ['02', 'Zero Cache Leakage', 'Paid content isn’t leaked through caches'],
-      ['03', 'Clear Settlement', 'Settlement status is always clear in sBTC & USDCx'],
+      ['03', 'Clear Settlement', 'Settlement status is always clear in sBTC'],
     ]);
   });
 

@@ -13,8 +13,7 @@ export const ESCROW_PROTOCOL_NAME: string | null = null;
 export const SITE = {
   name: 'Tollguard',
   title: 'Tollguard — The payment gate for AI agents',
-  description:
-    'Open-source x402 middleware on Stacks. Turn agent traffic into real sBTC & USDCx utility.',
+  description: 'Open-source x402 middleware on Stacks. Turn agent traffic into real sBTC utility.',
   locale: 'en',
   logoAlt: 'Tollguard',
   skipLink: 'Skip to content',
@@ -41,8 +40,7 @@ export const NAV_COPY = {
 export const HERO = {
   heading: 'THE PAYMENT GATE FOR AI AGENTS.',
   scrollCue: 'SCROLL // x402 PROTOCOL',
-  descriptor:
-    'Open-source x402 middleware on Stacks. Turn agent traffic into real sBTC & USDCx utility.',
+  descriptor: 'Open-source x402 middleware on Stacks. Turn agent traffic into real sBTC utility.',
 } as const;
 
 export interface Figure {
@@ -147,7 +145,7 @@ export interface Guarantee {
 }
 
 export const GUARANTEES_SECTION = {
-  label: '[01] PRODUCTION GUARANTEES',
+  label: '[01] PAYMENT GUARANTEES',
   heading: 'Built for independent APIs.',
 } as const;
 
@@ -157,10 +155,10 @@ export const GUARANTEES: readonly Guarantee[] = [
     title: '1:1 Response Lock',
     summary: 'Each payment unlocks exactly one response',
     detail:
-      'Every x402 payment yields a single-use receipt bound to one request. Tollguard verifies the receipt before your handler runs and consumes it when the response is served. A retry with the same idempotency key returns the original response; a replayed receipt is refused.',
+      'Every x402 payment yields a single-use receipt bound to one request. Tollguard verifies the receipt before your handler runs and consumes it when the response is served. A confirmed purchase whose delivery is pending can resume once; a replayed receipt is refused.',
     code: [
       'receipt: single-use, bound to one request',
-      'retry + same Idempotency-Key → original response',
+      'confirmed, not delivered → resume once',
       'replayed receipt → 409 Conflict',
     ],
   },
@@ -175,7 +173,7 @@ export const GUARANTEES: readonly Guarantee[] = [
   {
     index: '03',
     title: 'Clear Settlement',
-    summary: 'Settlement status is always clear in sBTC & USDCx',
+    summary: 'Settlement status is always clear in sBTC',
     detail:
       'Each paid request moves through deterministic Stacks settlement states, so your API and the paying agent always agree on where a payment stands. Payments settle in sBTC today; USDCx support is on the roadmap.',
     states: [
@@ -345,7 +343,7 @@ export const FAQ_ITEMS: readonly FaqItem[] = [
 export const ABOUT_SECTION = {
   label: '[02] ABOUT US',
   heading: 'Open infrastructure for the agent economy.',
-  body: 'We build open-source middleware on Stacks so independent data providers and LATAM API businesses can monetize AI agent traffic in sBTC and USDCx safely in production.',
+  body: 'We build open-source middleware on Stacks so independent data providers and LATAM API businesses can safely monetize AI agent traffic in sBTC, with USDCx on the roadmap.',
 } as const;
 
 export const CONTACT_FORM = {
