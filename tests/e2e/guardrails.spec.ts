@@ -104,10 +104,9 @@ test.describe('brand guardrails', () => {
 
   test('the footer is plain text, with no logo beside the attribution', async ({ page }) => {
     const footer = page.locator('footer');
-    await expect(footer).toHaveText(
-      'Built on Stacks · Settled in sBTC · Supported by the Stacks Endowment',
-    );
+    await expect(footer).toHaveText('Built on Stacks · Settled in sBTC');
     await expect(footer.locator('img, svg, picture, canvas, video, object')).toHaveCount(0);
+    await expect(page.locator('body')).not.toContainText(/endowment/i);
   });
 
   test('the only image on the page is the Tollguard logo', async ({ page }) => {

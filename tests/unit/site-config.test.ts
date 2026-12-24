@@ -51,6 +51,12 @@ describe('site copy guardrails', () => {
   it('makes no production claim while the app runs on Stacks testnet', () => {
     expect(COPY.filter((text) => /\bproduction\b/i.test(text))).toEqual([]);
   });
+
+  // Naming a supporter on the page needs its written approval first.
+  it('claims no Stacks Endowment support until it is approved in writing', () => {
+    expect(COPY.filter((text) => /endowment/i.test(text))).toEqual([]);
+    expect(site.FOOTER.attribution).toBe('Built on Stacks · Settled in sBTC');
+  });
 });
 
 describe('protocol copy matches the app', () => {
@@ -95,6 +101,17 @@ describe('protocol copy matches the app', () => {
     ]);
   });
 
+  // The app answers 402 only with the price. While a payment awaits confirmation it answers 202,
+  // with Location and Retry-After.
+  it('reports a payment awaiting confirmation as 202, the status the app answers', () => {
+    expect(GUARANTEES[2]?.states?.find(({ label }) => label === 'PENDING')).toEqual({
+      code: '202',
+      label: 'PENDING',
+      meaning: 'Payment accepted; awaiting confirmation on Stacks',
+      icon: 'pending',
+    });
+  });
+
   it('counts the framework adapters the app ships', () => {
     expect(site.FIGURES.at(-1)).toEqual({
       value: '2',
@@ -129,7 +146,7 @@ describe('guarantees', () => {
   it('shows the cache directive and the settlement states', () => {
     expect(GUARANTEES[1]?.code).toContain('Cache-Control: private, no-store');
     expect(GUARANTEES[2]?.states?.map(({ code, label }) => `${code} · ${label}`)).toEqual([
-      '402 · PENDING',
+      '202 · PENDING',
       '200 · SETTLED',
       '409 · REPLAY BLOCKED',
     ]);

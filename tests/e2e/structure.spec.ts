@@ -65,9 +65,7 @@ test.describe('page structure', () => {
       'We build open-source middleware on Stacks so independent data providers and LATAM API businesses can safely monetize AI agent traffic in sBTC, with USDCx on the roadmap.',
     );
     await expect(page.locator('#contact-heading')).toHaveText('CONTACT US // ASK YOUR QUESTIONS');
-    await expect(page.locator('footer')).toHaveText(
-      'Built on Stacks · Settled in sBTC · Supported by the Stacks Endowment',
-    );
+    await expect(page.locator('footer')).toHaveText('Built on Stacks · Settled in sBTC');
   });
 
   test('renders the manifesto, the steps, the use cases and the questions', async ({ page }) => {

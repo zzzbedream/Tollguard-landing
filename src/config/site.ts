@@ -178,9 +178,9 @@ export const GUARANTEES: readonly Guarantee[] = [
       'Each paid request moves through deterministic Stacks settlement states, so your API and the paying agent always agree on where a payment stands. Payments settle in sBTC today; USDCx support is on the roadmap.',
     states: [
       {
-        code: '402',
+        code: '202',
         label: 'PENDING',
-        meaning: 'Payment required or awaiting confirmation',
+        meaning: 'Payment accepted; awaiting confirmation on Stacks',
         icon: 'pending',
       },
       {
@@ -367,5 +367,5 @@ export const CONTACT_FORM = {
 } as const;
 
 export const FOOTER = {
-  attribution: 'Built on Stacks · Settled in sBTC · Supported by the Stacks Endowment',
+  attribution: 'Built on Stacks · Settled in sBTC',
 } as const;
