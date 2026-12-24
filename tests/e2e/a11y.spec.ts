@@ -45,7 +45,9 @@ test.describe('accessibility (axe, WCAG 2.2 A/AA)', () => {
 
   test('on a small screen, with the use cases as a swipe row', async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 800 });
-    await expect(page.getByRole('region', { name: 'Use cases' })).toBeVisible();
+    // The wide layout drops the row's tab stop; the media query's change event, which can land after
+    // the resize, brings it back.
+    await expect(page.getByRole('region', { name: 'Use cases' })).toHaveAttribute('tabindex', '0');
     expect(await axeViolations(page)).toEqual([]);
   });
 
